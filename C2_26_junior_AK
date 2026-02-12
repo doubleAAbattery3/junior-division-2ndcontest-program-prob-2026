@@ -1,0 +1,115 @@
+def verifyPlate(plate, day):
+    # This function checks what kind of license plate it is.
+    # It looks at the plate AND the day of the week.
+
+    # Helper function to check if a plate is BLUE
+    def is_valid_blue(p):
+        # Blue plates must have exactly 7 characters
+        if len(p) != 7:
+            return False
+        
+        # First character must be a capital letter
+        # Second character must be a period "."
+        if not (p[0].isupper() and p[0].isalpha() and p[1] == "."):
+            return False
+        
+        # Everything after the period
+        after = p[2:]
+        
+        # All characters after the period must be letters or numbers
+        if not after.isalnum():
+            return False
+        
+        # The very last character must be a number
+        if not after[-1].isdigit():
+            return False
+        
+        # If all checks pass, it is a valid blue plate
+        return True
+
+
+    # Helper function to check if a plate is GREEN
+    def is_valid_green(p):
+        # Green plates must have exactly 8 characters
+        if len(p) != 8:
+            return False
+        
+        # First character must be a capital letter
+        # Second character must be a period "."
+        if not (p[0].isupper() and p[0].isalpha() and p[1] == "."):
+            return False
+        
+        # Everything after the period
+        after = p[2:]
+        
+        # All characters after the period must be letters or numbers
+        if not after.isalnum():
+            return False
+        
+        # If all checks pass, it is a valid green plate
+        return True
+
+
+    # First, check if the plate is either valid blue OR valid green
+    if not (is_valid_blue(plate) or is_valid_green(plate)):
+        return "invalid"   # If not valid, stop here
+
+
+    # Get everything after the period
+    after = plate[2:]
+
+
+    # Check if the plate is lucky FIRST
+    # If it contains 66, 88, or 99 anywhere
+    if "66" in after or "88" in after or "99" in after:
+        return "lucky"
+
+
+    # Check for fortunate plates
+
+    # Rule 1: If there are two letters next to each other
+    i = 0
+    while i < len(after) - 1:
+        if after[i].isalpha() and after[i+1].isalpha():
+            return "fortunate"
+        i = i + 1
+
+
+    # Rule 2: If there are three numbers in a row
+    # that go up like 123 OR down like 321
+    for i in range(len(after) - 2):
+        substring = after[i:i+3]
+        
+        # Make sure all three are digits
+        if substring.isdigit():
+            a = int(after[i])
+            b = int(after[i+1])
+            c = int(after[i+2])
+            
+            # Check if numbers go up by 1 (like 123)
+            if (b == a + 1 and c == b + 1):
+                return "fortunate"
+            
+            # Check if numbers go down by 1 (like 321)
+            if (b == a - 1 and c == b - 1):
+                return "fortunate"
+
+
+    # Check if the plate is restricted
+    # Only blue plates can be restricted
+    restricted_days = {"Sunday", "Tuesday", "Thursday", "Saturday"}
+    
+    if is_valid_blue(plate):
+        last_digit = int(plate[-1])   # Get last number
+        
+        # If last number is odd AND today is a restricted day
+        if last_digit % 2 == 1 and day in restricted_days:
+            return "restricted"
+
+
+    # If none of the special rules apply,
+    # return the color of the plate
+    if is_valid_blue(plate):
+        return "blue"
+    else:
+        return "green"
